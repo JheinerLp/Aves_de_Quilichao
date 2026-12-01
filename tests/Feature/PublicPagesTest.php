@@ -49,6 +49,29 @@ class PublicPagesTest extends TestCase
         $response->assertSee('Deforestación');
     }
 
+    public function test_environmental_setting_page_renders_munchique_media(): void
+    {
+        $response = $this->get('/entorno-ambiental');
+
+        $response->assertStatus(200);
+        $response->assertSee('Entorno Ambiental');
+        $response->assertSee('Cerro Munchique–Los Tigres');
+        $response->assertSee('Arroyo entre rocas cubiertas de musgo');
+        $response->assertSee('Anfibio del sotobosque');
+        $response->assertSee('Grupo de hongos amarillos');
+        $response->assertSee('munchique/munchique david/C0719.MP4', false);
+
+        $html = $response->getContent();
+        $this->assertSame(20, substr_count($html, 'data-video-src='));
+        $this->assertSame(30, substr_count($html, 'data-environment-photo'));
+        $this->assertStringNotContainsString('<video', $html);
+        $this->assertStringNotContainsString('<source', $html);
+
+        $this->assertFileExists(public_path('munchique/munchique david/C0719.MP4'));
+        $this->assertFileExists(public_path('munchique/munchique david/fotos/DSC07877.JPG'));
+        $this->assertFileExists(public_path('js/entorno-ambiental.js'));
+    }
+
     public function test_song_guessing_game_is_available(): void
     {
         $this->get('/reto-aviario')

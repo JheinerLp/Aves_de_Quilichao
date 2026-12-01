@@ -43,3 +43,7 @@ Los archivos `TANGARA HABLANDO.mp4`, `TANGARA SONIDO.mp4`, `COLIBRI HABADO HABLA
 También fueron aportados directamente al repositorio los pares `HABLANDO` y `SONIDO` de Anhinga Americana, Bandurria Común, Caracolero Común, Carrao, Cigüeñuela Cuellinegra, Elanio Enano, Ermitaño Hirsuto, Garceta Azul, Garceta Nívea, Golondrina Pechigrís y Morito Común. Estos 22 archivos están vinculados a sus fichas como video explicativo, registro sonoro y fuente del reproductor de canto. El archivo `CHICAO VOLANDO.mp4` se utiliza como video de portada. La autoría, procedencia exacta y licencia de estos 23 archivos quedan pendientes de documentación por parte del equipo.
 
 Los archivos con autoría o licencia pendientes no deben redistribuirse fuera del proyecto hasta completar esa documentación.
+
+## Entorno Ambiental — Munchique
+
+La sección `Entorno Ambiental` utiliza fotografías y videos ubicados en `public/munchique/munchique david/`. Los registros documentan paisajes, corrientes de agua, vegetación y el letrero de la Reserva Natural Municipal Cerro Munchique–Los Tigres. Este material fue aportado directamente al repositorio por el equipo del proyecto. La autoría individual, la fecha exacta y la licencia de algunos archivos quedan pendientes de documentación; por ello, no deben redistribuirse fuera del proyecto hasta completar esos datos.

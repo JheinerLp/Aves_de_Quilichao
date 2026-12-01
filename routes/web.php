@@ -31,6 +31,9 @@ Route::get('/especie/{slug}', [CatalogController::class, 'show'])
 Route::view('/guia-ambiental', 'public.guia-ambiental')
     ->name('guia-ambiental');
 
+Route::view('/entorno-ambiental', 'public.entorno-ambiental')
+    ->name('environment.index');
+
 Route::post(
     '/avistamientos/reportar',
     [\App\Http\Controllers\PublicSightingController::class, 'store']

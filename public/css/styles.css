@@ -240,8 +240,8 @@ body { background: var(--paper) !important; }
 .bv-logo-mark svg { width: 28px; height: 28px; }
 .bv-logo-text b { display: block; font-family: 'Playfair Display', serif; font-size: 21px; line-height: 1; letter-spacing: .04em; color: var(--deep); }
 .bv-logo-text small { font-size: 11px; font-weight: 700; color: #3a5a45; }
-.bv-nav { display: flex; flex: 1; justify-content: space-evenly; gap: .4rem; padding-left: clamp(1rem, 2vw, 2rem); border-left: 1px solid rgba(15,90,42,.2); }
-.bv-nav a { padding: .65em 1.3em; border-radius: 999px; font-weight: 800; font-size: clamp(.95rem, 1.2vw, 1.1rem); color: var(--deep); white-space: nowrap; transition: transform .2s, background .2s; }
+.bv-nav { display: flex; flex: 1; justify-content: space-evenly; gap: .2rem; padding-left: clamp(.7rem, 1.4vw, 1.35rem); border-left: 1px solid rgba(15,90,42,.2); }
+.bv-nav a { padding: .65em .8em; border-radius: 999px; font-weight: 800; font-size: clamp(.86rem, 1vw, 1rem); color: var(--deep); white-space: nowrap; transition: transform .2s, background .2s; }
 .bv-nav a:hover { background: #fff3a8; transform: translateY(-2px); }
 .bv-nav a.is-active { background: linear-gradient(135deg, var(--leaf), var(--deep)); color: #fff; }
 .bv-search { display: flex; background: #fff; border-radius: 999px; padding: 5px 5px 5px 18px; box-shadow: 0 8px 22px rgba(15,90,42,.25); border: 2px solid #fff; }
@@ -345,9 +345,9 @@ body { background: var(--paper) !important; }
 /* Responsive */
 @media (max-width: 1000px) {
   .bv-nav, .bv-search { display: none; }
-  .bv-burger { display: block; }
-  .bv-header { justify-content: space-between; }
-  .bv-pill { flex: 1 1 auto; max-width: none; padding: .8rem 1.25rem .8rem 1rem; }
+  .bv-burger { display: block; flex: 0 0 46px; }
+  .bv-header { justify-content: space-between; gap: .5rem; padding-inline: .75rem; }
+  .bv-pill { min-width: 0; flex: 1 1 0; max-width: none; padding: .8rem 1.25rem .8rem 1rem; }
   .bv-contexto { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .bv-context-text { grid-column: 1 / -1; align-self: auto; padding-right: 0; }
   .bv-context-text p { max-width: 70ch; }

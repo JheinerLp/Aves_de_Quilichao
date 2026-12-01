@@ -6,6 +6,7 @@
         <a href="{{ route('catalog.index') }}" class="{{ request()->routeIs('catalog.*') ? 'is-active' : '' }}">📖 Catálogo</a>
         <a href="{{ route('game.index') }}" class="{{ request()->routeIs('game.index') ? 'is-active' : '' }}">🎮 Reto Aviario</a>
         <a href="{{ route('guia-ambiental') }}" class="{{ request()->routeIs('guia-ambiental') ? 'is-active' : '' }}">🌿 Guía Ambiental</a>
+        <a href="{{ route('environment.index') }}" class="{{ request()->routeIs('environment.*') ? 'is-active' : '' }}">💧 Entorno</a>
         <a href="{{ route('home') }}#mapa">📍 Mapa</a>
         <a href="{{ route('home') }}#sobre-nosotros">💚 Nuestra misión</a>
       </nav>
@@ -16,6 +17,7 @@
       <a href="{{ route('catalog.index') }}">Catálogo</a>
       <a href="{{ route('game.index') }}">Reto Aviario</a>
       <a href="{{ route('guia-ambiental') }}">Guía Ambiental</a>
+      <a href="{{ route('environment.index') }}">Entorno Ambiental</a>
       <a href="{{ route('home') }}#carrusel">Aves destacadas</a>
       <a href="{{ route('home') }}#mapa">Mapa</a>
       <a href="{{ route('home') }}#conservacion">Conservación</a>

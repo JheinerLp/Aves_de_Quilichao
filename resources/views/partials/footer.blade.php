@@ -12,6 +12,8 @@
       <span>·</span>
       <a href="{{ route('guia-ambiental') }}" class="hover:underline">Guía Ambiental</a>
       <span>·</span>
+      <a href="{{ route('environment.index') }}" class="hover:underline">Entorno Ambiental</a>
+      <span>·</span>
       <a href="{{ route('home') }}#reportar-avistamiento" class="hover:underline">Reportar Avistamiento</a>
     </div>
     <p class="bv-copy">© 2026 BioAves Quilichao · Santander de Quilichao, Cauca, Colombia</p>
