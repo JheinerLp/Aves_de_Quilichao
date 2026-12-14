@@ -1,4 +1,4 @@
-/* Lógica independiente de la página Reto Aviario. */
+﻿/* Lógica independiente de la página Reto Aviario. */
 (() => {
   "use strict";
 
@@ -259,10 +259,26 @@
     });
   }
 
+  function buildQuizBirdComment(bird, isCorrect, chosenBird, mode = "clue") {
+    const habitat = bird.habitatLabel || "los bosques, humedales y zonas verdes de Santander de Quilichao";
+    const trait = bird.physicalCharacteristics || bird.description || "Soy una especie clave para la biodiversidad local.";
+    const isSong = mode === "song";
+
+    if (isCorrect) {
+      return isSong
+        ? `¡Excelente oído! Reconociste mi canto. Soy ${bird.commonName} y habito en ${habitat}. ${trait} Gracias por escucharme y ayudar a conservar silenciosos y sanos los bosques donde canto en Quilichao.`
+        : `¡Excelente! Me reconociste muy bien. Soy ${bird.commonName} y habito en ${habitat}. ${trait} Gracias por aprender sobre mí y ayudar a cuidar mi hogar en Quilichao.`;
+    }
+
+    return isSong
+      ? `Casi lo logras (elegiste el canto de ${chosenBird.commonName}), pero ese canto es mío: soy ${bird.commonName}. Vivo en ${habitat}. ${trait} ¡Vuelve a escuchar mi melodía para reconocerme y protege los árboles y fuentes de agua donde habito!`
+      : `Casi lo logras (elegiste ${chosenBird.commonName}), pero en realidad soy ${bird.commonName}. Vivo en ${habitat}. ${trait} ¡Obsérvame bien para la próxima y protege los árboles y fuentes de agua donde vivo!`;
+  }
+
   function chooseAnswer(button, choice, correctBird) {
     if (!answerGrid || answerGrid.hidden) return;
     const correct = choice.id === correctBird.id;
-    if (correct) quizScore += 1;
+    if (correct) { quizScore += 1; launchPinataConfetti(); }
     app.querySelector("#ra-question-audio").pause();
     app.querySelector("#ra-song-player").hidden = true;
     app.querySelector("#ra-quiz-score").textContent = String(quizScore);
@@ -271,8 +287,53 @@
       if (option.textContent === correctBird.commonName) option.classList.add("ra-correct");
     });
     if (!correct) button.classList.add("ra-incorrect");
-    app.querySelector("#ra-feedback-label").textContent = correct ? "¡RESPUESTA CORRECTA!" : "LA RESPUESTA ERA";
-    setReveal({ bird: correctBird, photoId: "ra-quiz-photo", nameId: "ra-quiz-bird-name", scientificId: "ra-quiz-bird-scientific", audioId: "ra-quiz-audio", fallbackId: "ra-quiz-no-audio" });
+
+    const feedbackLabel = app.querySelector("#ra-feedback-label");
+    feedbackLabel.textContent = correct
+      ? `✅ ¡ACERTASTE! Es ${correctBird.commonName}`
+      : `La respuesta correcta era ${correctBird.commonName}`;
+    feedbackLabel.style.color = correct ? "#15803d" : "#b91c1c";
+
+    setReveal({
+      bird: correctBird,
+      photoId: "ra-quiz-photo",
+      nameId: "ra-quiz-bird-name",
+      scientificId: "ra-quiz-bird-scientific",
+      audioId: "ra-quiz-audio",
+      fallbackId: "ra-quiz-no-audio"
+    });
+
+    // Asegurar que la foto del ave siempre sea visible y destacada
+    const quizPhoto = app.querySelector("#ra-quiz-photo");
+    if (quizPhoto) {
+      quizPhoto.hidden = false;
+      quizPhoto.style.display = "block";
+    }
+
+    // Mostrar comentario educativo/ambiental tanto en Acierta el Nombre como en Adivina por el Canto
+    let commentBox = quizFeedback.querySelector("#ra-quiz-bird-comment");
+    if (!commentBox) {
+      commentBox = document.createElement("div");
+      commentBox.id = "ra-quiz-bird-comment";
+      const nextBtn = quizFeedback.querySelector("#ra-next-question");
+      if (nextBtn && nextBtn.parentElement) {
+        nextBtn.parentElement.insertBefore(commentBox, nextBtn);
+      } else {
+        quizFeedback.appendChild(commentBox);
+      }
+    }
+
+    commentBox.hidden = false;
+    commentBox.style.cssText = correct
+      ? "margin: 14px 0; padding: 14px 16px; border-radius: 14px; background: #f0fdf4; border: 2px solid #16a34a; border-left: 6px solid #16a34a; color: #14532d; text-align: left; font-size: 0.94rem; line-height: 1.5;"
+      : "margin: 14px 0; padding: 14px 16px; border-radius: 14px; background: #fef2f2; border: 2px solid #dc2626; border-left: 6px solid #eab308; color: #7f1d1d; text-align: left; font-size: 0.94rem; line-height: 1.5;";
+    commentBox.innerHTML = `
+      <strong style="display:block; margin-bottom:4px; font-size:0.98rem;">
+        ${correct ? "🎉 ¡Acertaste! Mensaje de " + correctBird.commonName + ":" : "🐦 Mensaje de " + correctBird.commonName + ":"}
+      </strong>
+      <span>“${buildQuizBirdComment(correctBird, correct, choice, quizMode)}”</span>
+    `;
+
     answerGrid.hidden = true;
     quizFeedback.hidden = false;
   }
@@ -308,6 +369,7 @@
   }
 
   function makePuzzle() {
+    document.getElementById("ra-puzzle-complete-box")?.remove();
     const board = app.querySelector("#ra-puzzle-board");
     board.replaceChildren();
     board.style.gridTemplateColumns = `repeat(${puzzleSize}, minmax(0, 1fr))`;
@@ -369,14 +431,176 @@
     checkPuzzleSolved();
   }
 
+  function launchPinataConfetti() {
+    const existing = document.getElementById("ra-confetti-canvas");
+    if (existing) existing.remove();
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "ra-confetti-canvas";
+    canvas.style.cssText = "position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:9999;";
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.scale(dpr, dpr);
+
+    const colors = ["#16a34a", "#eab308", "#22c55e", "#facc15", "#f97316", "#38bdf8", "#ec4899"];
+    const originX = window.innerWidth / 2;
+    const originY = window.innerHeight * 0.38;
+    const particles = [];
+
+    for (let i = 0; i < 115; i += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 5 + Math.random() * 11;
+      particles.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4.5,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        rotationSpeed: (Math.random() - 0.5) * 14,
+        gravity: 0.28 + Math.random() * 0.12,
+        drag: 0.985,
+        alpha: 1,
+        shape: Math.random() > 0.35 ? "rect" : "circle"
+      });
+    }
+
+    let frame = 0;
+    function animate() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      let alive = 0;
+
+      particles.forEach((p) => {
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.rotationSpeed;
+        if (frame > 55) p.alpha -= 0.02;
+
+        if (p.alpha > 0 && p.y < window.innerHeight + 30) {
+          alive += 1;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          if (p.shape === "rect") {
+            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      });
+
+      frame += 1;
+      if (alive > 0 && frame < 140) {
+        requestAnimationFrame(animate);
+      } else {
+        canvas.remove();
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  function buildBirdEcoMessage(bird) {
+    const habitat = bird.habitatLabel || "los bosques, humedales y zonas verdes de Santander de Quilichao";
+    const diet = bird.diet ? ` Me alimento principalmente de ${bird.diet.toLowerCase()}, ayudando al equilibrio del ecosistema.` : " Cumplo un papel vital manteniendo el equilibrio natural de mi entorno.";
+    return `¡Hola! Soy ${bird.commonName}. Gracias por armar mi rompecabezas. Vivo en ${habitat}.${diet} Cuida los árboles nativos, evita contaminar las fuentes de agua y respeta mi hogar para que sigas escuchando mi canto en Quilichao.`;
+  }
+
   function checkPuzzleSolved() {
     const tiles = [...app.querySelectorAll(".ra-puzzle-tile")];
     const solved = tiles.every((tile, index) => Number(tile.dataset.piece) === index);
     if (!solved) return;
-    app.querySelector("#ra-puzzle-status").textContent = `¡Imagen completa en ${puzzleMoves} movimientos!`;
-    app.querySelector("#ra-puzzle-bird-label").textContent = activePuzzleBird.commonName;
+    launchPinataConfetti();
+
+    app.querySelector("#ra-puzzle-status").textContent = `¡Rompecabezas terminado en ${puzzleMoves} movimientos!`;
+    app.querySelector("#ra-puzzle-bird-label").textContent = `¡Completado! ${activePuzzleBird.commonName}`;
+
     const reveal = app.querySelector("#ra-puzzle-reveal");
-    setReveal({ bird: activePuzzleBird, photoId: "ra-puzzle-photo", nameId: "ra-puzzle-bird-name", scientificId: "ra-puzzle-bird-scientific", audioId: "ra-puzzle-audio", fallbackId: "ra-puzzle-no-audio" });
+    setReveal({
+      bird: activePuzzleBird,
+      photoId: "ra-puzzle-photo",
+      nameId: "ra-puzzle-bird-name",
+      scientificId: "ra-puzzle-bird-scientific",
+      audioId: "ra-puzzle-audio",
+      fallbackId: "ra-puzzle-no-audio"
+    });
+
+    // Ubicar la tarjeta blanca del rompecabezas como ancla relativa (sin overflow:hidden)
+    const board = app.querySelector("#ra-puzzle-board");
+    const mainCard = board.parentElement;
+    mainCard.style.position = "relative";
+    mainCard.style.overflow = "visible";
+
+    let style = document.getElementById("ra-puzzle-side-style");
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "ra-puzzle-side-style";
+      document.head.appendChild(style);
+    }
+    style.textContent = `
+      #ra-puzzle-complete-box {
+        margin: 18px auto 0 auto;
+        max-width: 480px;
+        padding: 18px;
+        border-radius: 22px;
+        background: #ffffff;
+        border: 2px solid #16a34a;
+        box-shadow: 0 12px 28px rgba(20, 83, 45, 0.12);
+        color: #14532d;
+        text-align: left;
+        z-index: 30;
+        box-sizing: border-box;
+      }
+      @media (min-width: 1150px) {
+        #ra-puzzle-complete-box {
+          position: absolute;
+          top: 0;
+          right: calc(100% + 24px);
+          width: 280px;
+          margin: 0;
+        }
+      }
+    `;
+
+    const oldBox = document.getElementById("ra-puzzle-complete-box");
+    if (oldBox) oldBox.remove();
+
+    const finishBox = document.createElement("div");
+    finishBox.id = "ra-puzzle-complete-box";
+
+    finishBox.innerHTML = `
+      <div style="display:inline-flex; align-items:center; gap:6px; background:#16a34a; color:#ffffff; font-weight:700; font-size:0.75rem; padding:4px 10px; border-radius:999px; margin-bottom:10px;">
+        <span>🎉 ¡JUEGO TERMINADO!</span>
+      </div>
+      <h3 style="margin:0 0 4px 0; font-size:1.15rem; font-weight:800; color:#14532d;">
+        ${activePuzzleBird.commonName}
+      </h3>
+      <p style="margin:0 0 12px 0; font-size:0.82rem; color:#4b5563;">
+        Completado en <strong>${puzzleMoves} movimientos</strong>
+      </p>
+      <div style="background:#f0fdf4; border-left:4px solid #eab308; padding:12px; border-radius:10px; font-size:0.88rem; line-height:1.45; color:#1f2937; margin-bottom:14px;">
+        <strong style="display:block; color:#15803d; margin-bottom:4px;">🐦 Mensaje del ave:</strong>
+        “${buildBirdEcoMessage(activePuzzleBird)}”
+      </div>
+      <button type="button" id="ra-puzzle-play-again" class="ra-primary-button" style="width:100%; justify-content:center; cursor:pointer;">
+        Jugar otro rompecabezas
+      </button>
+    `;
+
+    mainCard.appendChild(finishBox);
+    finishBox.querySelector("#ra-puzzle-play-again").addEventListener("click", startPuzzle);
     reveal.hidden = false;
   }
 

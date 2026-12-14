@@ -1,4 +1,4 @@
-/**
+﻿/**
  * birds-data.js - BioAves Quilichao
  * Base de datos estructurada con las 25 especies registradas para Santander de Quilichao.
  */
@@ -1370,3 +1370,5 @@ const BIOAVES_DATA = [
     }
   }
 ];
+
+window.BIOAVES_DATA = typeof BIOAVES_DATA !== 'undefined' ? BIOAVES_DATA : [];

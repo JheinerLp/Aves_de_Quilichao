@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -134,6 +134,8 @@
 
   <script src="{{ asset('js/birds-data.js') }}"></script>
   <script src="{{ asset('js/reto-aviario.js') }}"></script>
+  <script src="{{ asset('js/reto-aviario-memory.js') }}"></script>
+  <script src="{{ asset('js/reto-aviario-siluetas.js') }}"></script>
   <script>
     const mobileMenuButton = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -142,5 +144,10 @@
       mobileMenuButton.setAttribute('aria-expanded', String(!mobileMenu?.classList.contains('hidden')));
     });
   </script>
+  <script src="{{ asset('js/reto-aviario-intruso.js') }}"></script>
+  <script src="{{ asset('js/reto-aviario-zoom.js') }}"></script>
+  <script src="{{ asset('js/reto-aviario-ahorcado.js') }}"></script>
+  <script src="{{ asset('js/reto-aviario-ficha.js') }}"></script>
+  <script src="{{ asset('js/reto-aviario-fit.js') }}"></script>
 </body>
 </html>
